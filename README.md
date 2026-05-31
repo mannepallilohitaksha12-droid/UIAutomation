@@ -85,40 +85,116 @@ mvn clean test
 
 ### Run Specific Test Suite
 
-**Run only Login Tests:**
+#### Basic Tests
 ```bash
-mvn clean test -Dtest=LoginTestRunner
-```
+# Run all basic tests (Login + Shopping)
+mvn clean test -Dtest=TestRunner
 
-**Run only Shopping Tests:**
-```bash
+# Run only Login Tests
+mvn clean test -Dtest=LoginTestRunner
+
+# Run only Shopping Tests
 mvn clean test -Dtest=ShoppingTestRunner
 ```
 
-**Run All Tests from TestRunner:**
+#### Data-Driven Tests (Multiple data inputs)
 ```bash
-mvn clean test -Dtest=TestRunner
+# Test same scenario with multiple datasets (3+ users, products, checkouts)
+mvn clean test -Dtest=DataDrivenTestRunner
+```
+
+#### Negative Tests (Error handling & security)
+```bash
+# Test invalid inputs, SQL injection, XSS, unauthorized access
+mvn clean test -Dtest=NegativeTestRunner
+```
+
+#### End-to-End Tests (Complete workflows)
+```bash
+# Test full user journeys from login to purchase confirmation
+mvn clean test -Dtest=E2ETestRunner
+```
+
+#### Integration Tests (Component interaction)
+```bash
+# Test interactions between login, cart, inventory, and checkout
+mvn clean test -Dtest=IntegrationTestRunner
+```
+
+### Run Multiple Test Suites
+```bash
+# Run Data-Driven and Negative tests
+mvn clean test -Dtest=DataDrivenTestRunner,NegativeTestRunner
+
+# Run E2E and Integration tests
+mvn clean test -Dtest=E2ETestRunner,IntegrationTestRunner
+
+# Run all advanced tests
+mvn clean test -Dtest=DataDrivenTestRunner,NegativeTestRunner,E2ETestRunner,IntegrationTestRunner
 ```
 
 ### Run Specific Feature File
 ```bash
+# Run specific feature from TestRunner
 mvn clean test -Dtest=TestRunner -Dcucumber.options="src/test/resources/features/login.feature"
+
+# Run data-driven features
+mvn clean test -Dtest=DataDrivenTestRunner -Dcucumber.options="src/test/resources/features/datadriven/user-validation.feature"
+
+# Run negative tests features
+mvn clean test -Dtest=NegativeTestRunner -Dcucumber.options="src/test/resources/features/negative/negative-tests.feature"
+
+# Run E2E features
+mvn clean test -Dtest=E2ETestRunner -Dcucumber.options="src/test/resources/features/e2e/e2e-tests.feature"
+
+# Run integration features
+mvn clean test -Dtest=IntegrationTestRunner -Dcucumber.options="src/test/resources/features/integration/integration-tests.feature"
 ```
 
 ### Run Tests with Tags
 ```bash
+# Run specific tagged scenarios
 mvn clean test -Dtest=TestRunner -Dcucumber.options="--tags @login"
+
+# Run with multiple tags
+mvn clean test -Dtest=TestRunner -Dcucumber.options="--tags @login or @shopping"
+
+# Run excluding certain tags
+mvn clean test -Dtest=TestRunner -Dcucumber.options="--tags 'not @skip'"
+```
+
+### Dry Run Mode (Validate syntax only)
+```bash
+# Check feature file syntax without executing
+mvn clean test -Dtest=TestRunner -Dcucumber.options="--dry-run"
+```
+
+### Run with Custom Options
+```bash
+# Verbose output
+mvn clean test -e -X
+
+# Skip tests during build
+mvn clean install -DskipTests
+
+# Run with specific number of threads
+mvn test -DthreadCount=4
+
+# Run without recompiling
+mvn test -npu
 ```
 
 ## Available Test Scenarios
 
-### Login Tests (`login.feature`)
+### Basic Tests
+
+#### Login Tests (`login.feature`)
 1. ✅ Successful login with valid credentials
 2. ✅ Login with invalid username
 3. ✅ Login with invalid password
 4. ✅ Login with locked out user
 
-### Shopping Tests (`shopping.feature`)
+#### Shopping Tests (`shopping.feature`)
 1. ✅ View products on inventory page
 2. ✅ Add single product to cart
 3. ✅ Add multiple products to cart
@@ -126,6 +202,75 @@ mvn clean test -Dtest=TestRunner -Dcucumber.options="--tags @login"
 5. ✅ Complete purchase with checkout
 6. ✅ Sort products by name
 7. ✅ Filter products by price
+
+### Data-Driven Tests (`datadriven/user-validation.feature`) - 12+ Scenarios
+Tests the same scenario with multiple data inputs:
+- ✅ Login with multiple valid users (3 users with different profiles)
+- ✅ Checkout with various customer data (3 different profiles)
+- ✅ Product price validation (6 products)
+- ✅ Cart total calculations (3 product combinations)
+
+**Run Command:**
+```bash
+mvn clean test -Dtest=DataDrivenTestRunner
+```
+
+### Negative Tests (`negative/negative-tests.feature`) - 10+ Scenarios
+Tests error handling, security, and boundary conditions:
+- ✅ Invalid login credentials (6 variations)
+- ✅ SQL Injection attempts (4 payloads)
+- ✅ XSS attack validation (4 payloads)
+- ✅ Invalid checkout data (5 scenarios)
+- ✅ Unauthorized access attempts
+- ✅ Session timeout handling
+- ✅ Boundary value testing (255+ characters)
+
+**Run Command:**
+```bash
+mvn clean test -Dtest=NegativeTestRunner
+```
+
+### End-to-End Tests (`e2e/e2e-tests.feature`) - 7+ Scenarios
+Complete user workflows from login to purchase confirmation:
+- ✅ Single product purchase flow
+- ✅ Multiple products purchase
+- ✅ Add/remove/re-add product workflow
+- ✅ Product sorting and filtering
+- ✅ Continue shopping workflow
+- ✅ Full customer journey with browsing
+- ✅ Order confirmation validation
+
+**Run Command:**
+```bash
+mvn clean test -Dtest=E2ETestRunner
+```
+
+### Integration Tests (`integration/integration-tests.feature`) - 10+ Scenarios
+Component interaction and data flow validation:
+- ✅ Login → Cart → Checkout integration
+- ✅ Authentication and authorization flow
+- ✅ Inventory and cart synchronization
+- ✅ Product data consistency across pages
+- ✅ Multiple user session isolation
+- ✅ Data persistence across navigation
+- ✅ Error handling and recovery
+- ✅ Product availability verification
+- ✅ Form validation integration
+
+**Run Command:**
+```bash
+mvn clean test -Dtest=IntegrationTestRunner
+```
+
+### Test Summary
+| Test Type | Count | Focus | Command |
+|-----------|-------|-------|---------|
+| Basic | 11 | Core functionality | `mvn clean test -Dtest=TestRunner` |
+| Data-Driven | 12+ | Multiple inputs | `mvn clean test -Dtest=DataDrivenTestRunner` |
+| Negative | 10+ | Error & security | `mvn clean test -Dtest=NegativeTestRunner` |
+| E2E | 7+ | Complete workflows | `mvn clean test -Dtest=E2ETestRunner` |
+| Integration | 10+ | Component interaction | `mvn clean test -Dtest=IntegrationTestRunner` |
+| **TOTAL** | **50+** | **Comprehensive** | `mvn clean test` |
 
 ## Test Data
 
@@ -172,22 +317,47 @@ Each page is represented as a class with:
 Reports are automatically generated in:
 ```
 target/
-├── cucumber-reports/     # HTML reports
-│   ├── index.html
-│   ├── login-report.html
-│   └── shopping-report.html
-└── cucumber-json/        # JSON reports for CI/CD
-    ├── cucumber.json
+├── cucumber-reports/                    # HTML reports
+│   ├── index.html                       # Master report (all tests)
+│   ├── login-report.html                # Login tests report
+│   ├── shopping-report.html             # Shopping tests report
+│   ├── data-driven-report.html          # Data-driven tests report
+│   ├── negative-tests-report.html       # Negative tests report
+│   ├── e2e-tests-report.html           # E2E tests report
+│   └── integration-tests-report.html    # Integration tests report
+└── cucumber-json/                       # JSON reports for CI/CD
+    ├── cucumber.json                    # Main JSON report
     ├── login.json
     ├── shopping.json
-    └── cucumber.xml
+    ├── data-driven.json
+    ├── negative-tests.json
+    ├── e2e-tests.json
+    ├── integration-tests.json
+    └── cucumber.xml                     # JUnit format
 ```
 
-### View HTML Report
-After running tests, open the HTML report:
-```
+### View HTML Reports
+After running tests, open the HTML reports:
+
+```bash
+# Open master report (all test results)
 target/cucumber-reports/index.html
+
+# Open specific test suite reports
+target/cucumber-reports/data-driven-report.html
+target/cucumber-reports/negative-tests-report.html
+target/cucumber-reports/e2e-tests-report.html
+target/cucumber-reports/integration-tests-report.html
 ```
+
+### Report Contents
+Each report includes:
+- Scenario-by-scenario execution details
+- Step-by-step breakdown
+- Pass/fail statistics
+- Execution time per step
+- Error messages and stack traces
+- Feature coverage summary
 
 ## Configuration
 
@@ -242,27 +412,103 @@ page.waitForSelector(selector, new Page.WaitForSelectorOptions().setTimeout(1000
 
 ## Maven Commands Reference
 
+### Build Commands
 ```bash
-# Clean and build
+# Clean and build entire project
 mvn clean install
 
-# Run all tests
-mvn clean test
-
-# Skip tests during build
+# Build without running tests
 mvn clean install -DskipTests
-
-# View dependencies
-mvn dependency:tree
-
-# Update dependencies
-mvn versions:display-dependency-updates
 
 # Package the project
 mvn clean package
 
 # Deploy to repository
 mvn clean deploy
+```
+
+### Test Execution Commands
+```bash
+# Run all tests
+mvn clean test
+
+# Run all tests with verbose output
+mvn clean test -e -X
+
+# Run specific test runner
+mvn clean test -Dtest=DataDrivenTestRunner
+
+# Run multiple test runners
+mvn clean test -Dtest=DataDrivenTestRunner,NegativeTestRunner,E2ETestRunner,IntegrationTestRunner
+
+# Run specific feature file
+mvn test -Dtest=TestRunner -Dcucumber.options="src/test/resources/features/login.feature"
+
+# Run with specific tags
+mvn test -Dtest=TestRunner -Dcucumber.options="--tags @login"
+
+# Dry run (validate syntax only)
+mvn test -Dtest=TestRunner -Dcucumber.options="--dry-run"
+
+# Run with custom thread count
+mvn test -DthreadCount=4
+
+# Run without recompiling
+mvn test -npu
+```
+
+### Dependency Commands
+```bash
+# View dependency tree
+mvn dependency:tree
+
+# Check for dependency updates
+mvn versions:display-dependency-updates
+
+# Update all dependencies to latest minor version
+mvn versions:update-properties
+
+# Download all dependencies
+mvn dependency:resolve
+```
+
+### Validation Commands
+```bash
+# Validate Maven project structure
+mvn validate
+
+# Check code quality
+mvn clean verify
+
+# Run all lifecycle phases up to verify
+mvn verify
+
+# Compile the project
+mvn compile
+```
+
+### Reporting Commands
+```bash
+# Generate reports
+mvn site
+
+# Generate test report
+mvn surefire-report:report
+
+# Generate Cucumber reports
+mvn verify
+```
+
+### Clean Commands
+```bash
+# Clean build directory
+mvn clean
+
+# Clean and remove all generated files
+mvn clean -X
+
+# Clean specific directory
+mvn clean -DskipTests
 ```
 
 ## CI/CD Integration
